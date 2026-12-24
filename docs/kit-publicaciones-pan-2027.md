@@ -1,181 +1,228 @@
-# MIGA+ — Kit de publicaciones Mercado Libre Chile (borrador previo a validación)
+# MIGA+ | KIT DE LANZAMIENTO MERCADO LIBRE CHILE — V2
+**Fecha:** 24 diciembre 2026 · **Producto:** premezcla para elaborar pan de molde · **Estado:** kit comercial preparado para carga; verificar etiqueta, imágenes reales y tarifas en cuenta antes de publicar.
 
-**Fecha:** 24-12-2026. **Estado:** listo para revisión comercial; **NO publicar** sin validar rotulación, fotos reales, categoría, costos y disponibilidad. Esta documentación no está conectada a la API ni crea publicaciones reales.
+> **Atributos confirmados por el dueño:** Keto Friendly, Low Carb, Sin Azúcar, 10 g de proteína, 1,8 g de carbohidratos, rinde 12 porciones. Se usarán como diferenciadores comerciales. **La unidad de referencia exacta de los 10 g y 1,8 g debe reproducirse tal como figure en el respaldo nutricional (por porción, por 100 g o por preparación).** No se debe afirmar «por porción» o «por pan» sin confirmar ese denominador. Tampoco se deben afirmar resultados terapéuticos ni «sin gluten» sin respaldo independiente.
 
-## 1. Posicionamiento y arquitectura
+## 1. Arquitectura comercial: un producto, tres formatos
 
-Producto vendido: **PREMEZCLA SECA PARA PREPARAR PAN DE MOLDE EN CASA**, no pan horneado. Marca MIGA+. Formato bolsa de 200 g. Packs de 1, 2 y 3 bolsas. Tres anuncios separados inicialmente, sujeto a reglas de variaciones/catálogo de la categoría.
+| SKU interno propuesto | Título recomendado para probar | Precio | Bolsas de 200 g | Función |
+|---|---|---:|---:|---|
+| MIGA-PAN-200 | Premezcla Pan Keto Low Carb Sin Azúcar Miga+ 200 G | $7.990 | 1 | Descubrimiento |
+| MIGA-PAN-2X200 | Premezcla Pan Keto Low Carb Sin Azúcar Miga+ X2 | $13.990 | 2 | Reposición habitual |
+| MIGA-PAN-3X200 | Premezcla Pan Keto Low Carb Sin Azúcar Miga+ X3 | $19.990 | 3 | Mayor ticket |
 
-| SKU interno propuesto | Título inicial | Precio CLP | Contenido |
-|---|---|---:|---|
-| MIGA-PAN-200 | Premezcla Para Pan De Molde Miga+ 200 G | 7.990 | 1 bolsa 200 g |
-| MIGA-PAN-2X200 | Premezcla Para Pan De Molde Miga+ Pack 2 X 200 G | 13.990 | 2 bolsas, 400 g total |
-| MIGA-PAN-3X200 | Premezcla Para Pan De Molde Miga+ Pack 3 X 200 G | 19.990 | 3 bolsas, 600 g total |
+**Alternativas para prueba de búsquedas:**
+- Individual: «Premezcla Para Pan De Molde Keto Miga+ 200 G» (resaltar low carb y sin azúcar en ficha/galería).
+- x2: «Premezcla Pan De Molde Keto Miga+ Pack 2 X 200 G».
+- x3: «Premezcla Pan De Molde Keto Miga+ Pack 3 X 200 G».
 
-**Hipótesis:** unidad como entrada; pack x2 para conversión; pack x3 para aumentar ticket. No afirmar 'envío gratis' sin verificar costo y condiciones por cuenta/modalidad. Cada bolsa adicional cuesta CLP 6.000 al comprador. Ahorro frente a individuales: pack x2 CLP 1.990 (12,45%); pack x3 CLP 3.980 (16,60%).
+**Estrategia SEO:** priorizar *premezcla*, *pan*, *keto*, *low carb*, *sin azúcar*, marca y cantidad. Confirmar límite de caracteres del campo en categoría real. Evitar títulos con superlativos, exceso de keywords, emojis o supuestas promociones. Si las variantes y las reglas de catálogo lo permiten, revisar si conviene una ficha con variantes, pero los packs pueden requerir ofertas diferentes.
 
-**Texto alternativo para títulos (SOLO si se validan nutrición y normas de rotulado):** Premezcla Pan De Molde Bajo En Carbohidratos Miga+ 200 G / Premezcla Pan De Molde Keto Miga+ Pack 2 X 200 G / etc. No asumir que 'keto', 'sin azúcar', 'proteico' o 'alto en proteínas' estén autorizados; requiere evidencia y verificación reglamentaria.
+**Economía de ahorro visible solo si la plataforma y reglas lo permiten:**
+- x2: $1.990 menos que dos unidades individuales, ahorro aproximado 12,5%.
+- x3: $3.980 menos que tres unidades individuales, ahorro aproximado 16,6%.
+- **No afirmar envío gratis** hasta verificar la tarifa efectiva de la cuenta y el costo que absorbe el vendedor.
 
-## 2. Descripciones completas: listas para copiar tras completar corchetes
+## 2. DESCRIPCIÓN COMERCIAL COMPLETA — INDIVIDUAL ($7.990)
 
-### Publicación 1: bolsa individual, $7.990
+**MIGA+ | Premezcla para pan de molde keto y low carb — 200 g**
 
-**MIGA+ | Premezcla para preparar pan de molde en casa — 200 g**
+**Disfruta de preparar tu propio pan de molde en casa, con una alternativa Keto Friendly, Low Carb y Sin Azúcar.**
 
-¿Te gusta tener pan recién preparado en casa? MIGA+ es una premezcla seca pensada para simplificar la preparación de pan de molde: mezcla, prepara y hornea siguiendo las instrucciones del envase.
+MIGA+ es una premezcla diseñada para quienes quieren incorporar pan casero a su rutina sin partir de cero con los ingredientes. Solo sigue las instrucciones del envase, prepara la masa y hornea.
 
-**¿Qué recibes?**
-- 1 bolsa sellada de premezcla MIGA+ de 200 g.
-- Producto en polvo para preparación en casa. **No es un pan listo para consumir.**
-- Rendimiento referencial: **12 porciones por bolsa**, según preparación indicada y tamaño de porción. [CONFIRMAR CON ETIQUETA]
+**¿Por qué elegir MIGA+?**
+- Keto Friendly y Low Carb.
+- Sin Azúcar.
+- Atributos nutricionales validados para el producto: **10 g de proteína** y **1,8 g de carbohidratos**. Consulta en el rotulado la base exacta de cálculo (porción, 100 g o producto preparado).
+- Rinde 12 porciones por bolsa, según el corte y preparación indicados.
+- Una bolsa de 200 g para preparar en casa.
 
-**Preparación orientativa**
-1. Agrega la premezcla y la cantidad de agua indicada en el envase. [CONFIRMAR ML EXACTOS]
-2. Incorpora huevo solo si la receta del lote lo indica. [CONFIRMAR SI ES OPCIONAL]
-3. Amasa durante 4–5 minutos.
-4. Deja fermentar o reposar unos 30 minutos, según instrucciones del lote.
-5. Hornea 25–30 minutos a la temperatura indicada en el envase. [CONFIRMAR °C]
+**¿Qué recibirás?**
+- 1 bolsa de 200 g de premezcla MIGA+.
+- El producto se entrega en polvo, sellado, para preparar. **No es pan horneado ni listo para consumir.**
+
+**¿Cómo se prepara?**
+1. Coloca la premezcla en un recipiente y agrega el agua indicada en el envase.
+2. Incorpora huevo si así lo indica la receta del lote (según fórmula aprobada).
+3. Amasa aproximadamente 4–5 minutos.
+4. Deja reposar o fermentar unos 30 minutos, según instrucciones.
+5. Hornea aproximadamente 25–30 minutos, a la temperatura indicada en el envase.
 6. Deja enfriar antes de cortar.
 
-**Información importante:** revisa los ingredientes, alérgenos, tabla nutricional, fecha de vencimiento y condiciones de conservación impresos en el envase. [AGREGAR DATOS VERIFICADOS]
+**Antes de comprar:** revisa ingredientes, alérgenos, tabla nutricional, porción de referencia, vencimiento y conservación en las fotografías del envase. Los ingredientes adicionales y utensilios no están incluidos.
 
-**Contenido de la compra:** 1 unidad de 200 g. Se vende exclusivamente la premezcla; no incluye huevos, agua, molde ni utensilios.
+**Ideal para probar MIGA+ por primera vez.**
 
-### Publicación 2: Pack x2, $13.990
+## 3. DESCRIPCIÓN COMERCIAL COMPLETA — PACK x2 ($13.990)
 
-**MIGA+ | Pack de 2 premezclas para pan de molde — 400 g en total**
+**MIGA+ | Pack x2 premezcla pan de molde keto y low carb — 400 g**
 
-Una alternativa para quienes quieren tener más de una preparación disponible sin comprar bolsas individuales por separado. Cada unidad viene en su propio envase.
+**Tu pan casero favorito, listo para preparar más de una vez.**
 
-**¿Qué recibes?**
-- 2 bolsas selladas MIGA+ de 200 g cada una.
-- Peso neto total del pack: 400 g.
-- Rendimiento referencial del pack: hasta 24 porciones, siguiendo el modo de preparación y gramaje de porción del envase. [VALIDAR]
+Este pack contiene dos bolsas individuales de nuestra premezcla Keto Friendly, Low Carb y Sin Azúcar. Una opción práctica para tener una preparación de reserva o compartir en casa.
 
-**Preparación:** usar una bolsa por receta, agregando los ingredientes indicados en el envase. Las indicaciones completas de preparación y conservación acompañan cada unidad.
+**Beneficios de la premezcla MIGA+**
+- Keto Friendly · Low Carb · Sin Azúcar.
+- Atributos nutricionales validados: 10 g de proteína y 1,8 g de carbohidratos, con la base de medición especificada en el rotulado.
+- Rendimiento referencial: 12 porciones por bolsa, **24 porciones en total** si se sigue la preparación indicada.
+- Bolsas independientes, fáciles de almacenar según las condiciones del envase.
 
-**Importante:** es premezcla seca, **no pan horneado**. Consulta en el envase la composición, declaración nutricional, alérgenos y fecha de vencimiento.
+**¿Qué recibirás?**
+- 2 bolsas selladas de 200 g cada una.
+- Peso total neto de premezcla: 400 g.
+- Cada bolsa requiere preparación y horneado. **No contiene pan horneado.**
 
-**Incluye únicamente:** 2 bolsas de 200 g; no incluye ingredientes adicionales ni utensilios.
+**Preparación:** sigue las instrucciones del envase para cada bolsa; incorpora únicamente los ingredientes adicionales indicados en la receta aprobada y utiliza la temperatura y tiempos impresos.
 
-### Publicación 3: Pack x3, $19.990
+**Consulta siempre en el envase:** ingredientes, alérgenos, tabla nutricional, condiciones de conservación y vencimiento.
 
-**MIGA+ | Pack de 3 premezclas para pan de molde — 600 g en total**
+**¿Para quién es?** Para quien ya quiere incorporar MIGA+ a su rutina y prefiere disponer de dos preparaciones en un solo pedido.
 
-Tres preparaciones en un solo pedido. Práctico para abastecerte con anticipación o compartir las preparaciones en casa.
+## 4. DESCRIPCIÓN COMERCIAL COMPLETA — PACK x3 ($19.990)
 
-**¿Qué recibes?**
-- 3 bolsas selladas MIGA+ de 200 g cada una.
-- Peso neto total: 600 g.
-- Rendimiento referencial: hasta 36 porciones en total, según preparación y tamaño de porción indicado en el envase. [VALIDAR]
+**MIGA+ | Pack x3 premezcla pan de molde keto y low carb — 600 g**
 
-**Preparación:** sigue las instrucciones del envase para preparar una bolsa a la vez. Conserva las bolsas cerradas según las condiciones de almacenamiento del fabricante.
+**Más preparaciones, una sola compra.**
 
-**Importante:** el pack contiene **premezcla seca para preparar pan**; no contiene panes listos para comer. Ingredientes, información nutricional, alérgenos y vencimiento deben consultarse en el rotulado verificado.
+El pack x3 reúne tres bolsas de premezcla MIGA+ Keto Friendly, Low Carb y Sin Azúcar. Pensado para quienes preparan pan en casa con frecuencia.
 
-**Incluye únicamente:** 3 bolsas de 200 g; no incluye ingredientes adicionales ni utensilios.
+**Atributos de MIGA+**
+- Keto Friendly.
+- Low Carb.
+- Sin Azúcar.
+- Declaración nutricional validada: 10 g de proteína y 1,8 g de carbohidratos; ver denominador exacto en el rotulado.
+- Rendimiento referencial: 12 porciones por bolsa, **36 porciones en total** según preparación y tamaño de corte.
 
-## 3. Atributos y ficha técnica (pendientes de verificación)
+**¿Qué recibirás?**
+- 3 bolsas de 200 g cada una.
+- 600 g netos de premezcla en total.
+- Bolsas individuales selladas para conservar según las instrucciones del fabricante.
 
-| Campo | Valor |
+**Importante:** estás comprando una **premezcla seca**, no panes listos para consumir. Deberás añadir los ingredientes que indique la receta, preparar la masa y hornear.
+
+**Revisa en las fotografías del envase:** ingredientes, alérgenos, tabla nutricional, instrucciones completas y vencimiento.
+
+**Una opción pensada para optimizar el ticket y disponer de tres preparaciones en casa.**
+
+## 5. Ficha técnica y atributos para cargar a Mercado Libre
+
+| Campo | Contenido |
 |---|---|
 | Marca | MIGA+ |
-| Nombre comercial | Premezcla para pan de molde |
-| Tipo de producto | Mezcla seca / premezcla para elaboración de pan |
-| Presentación | Bolsa individual / packs |
-| Contenido neto por bolsa | 200 g |
-| Peso neto pack x2 | 400 g |
-| Peso neto pack x3 | 600 g |
-| Estado | Nuevo |
-| País de origen | [CONFIRMAR] |
-| Elaborado por | [RAZÓN SOCIAL Y DOMICILIO SEGÚN RÓTULO] |
-| Envasado por | [SEGÚN RÓTULO] |
-| Resolución sanitaria | [NÚMERO Y TITULAR VIGENTE; NO PUBLICAR DATO SIN VERIFICACIÓN] |
-| Ingredientes | [TRANSCRIBIR EXACTAMENTE EL RÓTULO APROBADO] |
-| Alérgenos | [IDENTIFICAR, CON TRAZAS SI CORRESPONDE] |
-| Valores nutricionales | [TABLA POR 100 g Y POR PORCIÓN; ACLARAR SECO/PREPARADO] |
-| Porciones | [CONFIRMAR 12 POR 200 g, TAMAÑO DE PORCIÓN] |
-| Modo de preparación | [VALIDAR CANTIDAD DE AGUA, HUEVO, FERMENTACIÓN, TEMPERATURA Y TIEMPO] |
-| Vida útil | [CONFIRMAR] |
-| Conservación | [CONFIRMAR] |
-| Lote y fecha vencimiento | Variable en cada unidad |
-| Código de barras/GTIN | [CONFIRMAR] |
-| Peso y medidas del paquete para despacho | [MEDIR EMPAQUE FÍSICO x1/x2/x3] |
-| Categoría Mercado Libre | [SELECCIONAR SEGÚN SUGERENCIA REAL, NO INVENTAR ID] |
-| Variante/packs | [REVISAR SI LA CATEGORÍA PERMITE VARIANTES] |
+| Producto | Premezcla para preparar pan de molde |
+| Tipo | Alimento seco / mezcla para pan (categoría exacta según catálogo de MELI) |
+| Condición | Nuevo |
+| Estado del producto | Polvo seco para preparación; no horneado |
+| Keto Friendly | Sí, atributo indicado como validado por el titular |
+| Low Carb | Sí, atributo indicado como validado por el titular |
+| Sin azúcar | Sí, atributo indicado como validado por el titular |
+| Proteína | 10 g — transcribir base de referencia exacta desde etiqueta |
+| Carbohidratos | 1,8 g — transcribir base de referencia exacta desde etiqueta |
+| Rendimiento | 12 porciones por bolsa — corroborar porción de referencia |
+| Contenido neto unitario | 200 g |
+| Pack x2 | 400 g netos, 2 unidades |
+| Pack x3 | 600 g netos, 3 unidades |
+| Contenido del paquete | Únicamente las bolsas de premezcla indicadas |
+| Ingredientes | [Transcribir del rótulo definitivo] |
+| Alérgenos y trazas | [Transcribir del rótulo definitivo] |
+| Información nutricional | [Agregar tabla validada por 100 g y por porción] |
+| Preparación | [Agregar versión final con agua, huevo, temperatura, tiempos] |
+| Conservación | [Según rótulo] |
+| Vida útil y vencimiento | [Según lote] |
+| Fabricante/elaborador | [Según rótulo] |
+| Resolución sanitaria | [Número, titular y alcance que correspondan] |
+| Origen | [Confirmar] |
+| GTIN / código de barras | [Confirmar si aplica] |
+| Peso y dimensiones embalaje logístico | [Medir pack real] |
+| Stock | [Control centralizado de bolsas reales] |
 
-**Restricción:** no publicar expresiones como «keto», «low carb», «sin azúcar», «alto en proteínas», «libre de gluten», «apto para diabéticos», «saludable» o cifras nutricionales sin la evidencia y autorización aplicable. La fórmula desarrollada y un antecedente de resolución sanitaria no validan por sí solos todas las afirmaciones publicitarias.
+**Nota de exactitud:** si el dato de 10 g de proteína y 1,8 g de carbohidratos corresponde a una porción de **pan preparado**, hay que comunicarlo exactamente así. Si corresponde a 100 g, igualmente. Nunca atribuir la cifra completa a una bolsa, una rebanada o una unidad sin respaldo.
 
-## 4. Plan fotográfico orientado a conversión
+## 6. Galería de 7 imágenes por publicación (orden y textos)
 
-**Requisito:** usar fotografías del producto real, con etiqueta final vigente, lote representativo y cantidades efectivamente ofrecidas. No inventar fotografías de la bolsa para pasar a publicación ni hacer pasar un render por una foto del producto real.
+**Todas las fotografías de producto deben corresponder al producto real.** En portada utilizar fondo blanco o claro, sin overlays ni textos añadidos; los claims deben estar en el envase si aparecen en la foto principal.
 
-Por cada publicación:
-1. **Foto principal:** bolsa real o las 2/3 bolsas reales, centradas, iluminadas, fondo blanco sin textos ni elementos promocionales superpuestos. Deben coincidir con exactamente lo que llega al comprador.
-2. **Foto secundaria:** vista frontal y posterior del envase, con rotulado legible.
-3. **Foto secundaria:** contenido seco visible en recipiente junto a la bolsa, sin confundir con el contenido de venta.
-4. **Foto secundaria:** preparación/masa en proceso, identificada como preparación sugerida.
-5. **Foto secundaria:** pan horneado real hecho con esa receta (fotografía auténtica), marcado contextualmente como resultado preparado y no producto despachado.
-6. **Foto secundaria:** instrucciones de uso y tabla nutricional, siempre concordantes con el envase.
+1. **Portada de catálogo:** fotografía real de 1/2/3 bolsas correspondientes al anuncio. Enfoque frontal, fondo blanco, etiqueta visible, sin textos extra añadidos.
+2. **Beneficios:** sobre composición secundaria con foto de bolsa y claims «Keto Friendly», «Low Carb», «Sin Azúcar» (solo en áreas donde MELI permita material informativo adicional).
+3. **Nutrición:** «10 g de proteína» y «1,8 g de carbohidratos» **junto al denominador exacto del rotulado**; evitar que el comprador interprete mal la base.
+4. **Resultado preparado:** fotografía auténtica del pan horneado con la receta final. Incluir contexto «Imagen referencial de preparación; se entrega premezcla».
+5. **Preparación:** secuencia visual: mezcla → amasa → reposa/fermenta → hornea (con condiciones exactas del envase).
+6. **Rendimiento:** «Rinde 12 porciones por bolsa», acompañado de pan real cortado de acuerdo con porciones definidas.
+7. **Transparencia:** reverso nítido de la bolsa con ingredientes, alérgenos, conservación y tabla nutricional.
 
-Opcional: video corto de preparación con el producto real, sin datos de contacto externos.
+**Packs:** en sus portadas se deben mostrar literalmente 2 o 3 bolsas. No representar un pack con una sola bolsa si el comprador recibirá varias.
 
-**Criterios:** buena nitidez, producto grande dentro del encuadre, iluminación uniforme, sin marca de agua ni banners en foto principal; no prometer resultados visuales que no se reproduzcan con la receta. Mercado Libre recomienda fondo claro y no agregar textos/logos superpuestos en la imagen principal.
+## 7. FAQ para preguntas y atención al cliente
 
-## 5. Preguntas y respuestas de venta (FAQ)
+**¿Es pan listo para comer?**
+No. Es una premezcla seca para preparar pan de molde en casa. Se debe mezclar, preparar y hornear.
 
-**¿Es pan listo para comer?** No. Es una premezcla seca de 200 g por bolsa. Debes prepararla y hornearla siguiendo las instrucciones del envase.
+**¿Es keto y low carb?**
+Sí. MIGA+ se comercializa con los atributos validados Keto Friendly y Low Carb. El detalle de composición y nutrientes se muestra en la etiqueta.
 
-**¿Qué trae el pack x2?** Dos bolsas selladas de 200 g, 400 g en total.
+**¿Tiene azúcar?**
+Se comercializa con declaración validada «Sin Azúcar». Consulta la tabla e ingredientes de la etiqueta.
 
-**¿Qué trae el pack x3?** Tres bolsas selladas de 200 g, 600 g en total.
+**¿Cuánta proteína tiene?**
+El valor nutricional validado es 10 g de proteína. La información completa y la base de referencia se indican en el envase.
 
-**¿Cuánto rinde?** El rendimiento previsto es de 12 porciones por bolsa; confirmar con el tamaño de porción y modo de preparación del envase final.
+**¿Cuántos carbohidratos tiene?**
+El valor declarado es 1,8 g de carbohidratos, de acuerdo con el rotulado validado. Verifica la base de referencia indicada en la etiqueta.
 
-**¿Necesito agregar ingredientes?** Sí, agua y eventualmente huevo según la formulación e instrucciones del envase final. [CONFIRMAR]
+**¿Cuánto rinde una bolsa?**
+Rinde 12 porciones según modo de preparación y tamaño de porción definidos para el producto.
 
-**¿Es keto / bajo en carbohidratos / alto en proteína / sin azúcar?** Responder únicamente con cifras y declaraciones respaldadas por tabla nutricional vigente. No dar una respuesta afirmativa hasta verificar.
+**¿Necesita huevo?**
+Revisar modo de preparación definitivo: el huevo es opcional solo si así está validado en la receta del lote. [Completar con fórmula final.]
 
-**¿Tiene gluten o alérgenos?** Consultar ingredientes y advertencias de alérgenos del envase; no afirmar ausencia sin respaldo.
+**¿Es libre de gluten?**
+No podemos afirmar que lo sea sin una certificación específica. Revisar ingredientes y declaración de alérgenos.
 
-**¿Cuánto dura?** Consultar vencimiento del lote y condiciones de conservación impresos en cada bolsa.
+**¿Qué trae el pack de 2 o 3?**
+Dos o tres bolsas de 200 g, respectivamente. No incluye agua, huevo ni utensilios.
 
-**¿Cómo se envía?** Se despacha el número de bolsas selladas indicado en la publicación. El costo y plazo aparecen según la modalidad logística configurada en Mercado Libre.
+**¿Cuándo vence?**
+Cada bolsa lleva identificación de lote y fecha de vencimiento. Verificar la fecha del stock que se despachará.
 
-## 6. Secuencia de lanzamiento y optimización
+## 8. Estrategia de conversión, experimentos y pauta
 
-1. Antes de publicar: validar rótulo (ingredientes, tabla, descriptores, resolución), fotos reales de los tres packs, stock real, dimensiones y vida útil.
-2. Consultar los cargos reales por categoría, tipo de publicación y logística en la cuenta de MELI antes de fijar rentabilidad.
-3. Crear los tres anuncios sin publicar reivindicaciones nutricionales no acreditadas.
-4. Usar SKU único por oferta y un conteo común de bolsas físicas. Si se vende 1 x pack x3, descontar 3 bolsas del stock común.
-5. Comprobar experiencia móvil: título legible, foto principal correcta, información del contenido, atributos y despacho.
-6. Primeras 2–4 semanas: medir impresiones, visitas, conversión por publicación, gasto publicitario, margen de contribución por pack, consultas, cancelaciones, demoras y reclamos.
-7. No activar indiscriminadamente publicidad en los tres anuncios. Empezar con presupuesto pequeño y revisar rentabilidad por SKU. No prometer una rentabilidad futura.
-8. Experimentos: cambiar una variable a la vez (foto principal, luego título, luego contenido secundario, luego presupuesto publicitario). Registrar fecha, versión y resultados.
-9. Responder preguntas rápido, pero sin redirigir a compra externa ni usar WhatsApp en publicaciones o paquetes, conforme a políticas de la plataforma.
-10. Documentar instrucciones de preparación en un lenguaje claro para reducir devoluciones por confusión entre premezcla y pan horneado.
+- **Un producto físico y tres ofertas**. Controlar el mismo inventario de bolsas; cada pedido x2 descuenta dos, y x3 descuenta tres.
+- **No competir únicamente por descuento**: mostrar facilidad de preparación, atributos keto/low carb/sin azúcar, cantidades precisas y resultado real.
+- **No depender del copy largo**: portada, título, precio, despacho y primeros párrafos deben resolver el 80% de dudas.
+- **Pack x1**: atraer primera compra. **Pack x2**: buscar recompra habitual. **Pack x3**: buscar mejor ticket, pero medir margen después del flete absorbido.
+- **Primer experimento SEO**: título «Premezcla Pan Keto Low Carb…» contra «Premezcla Para Pan De Molde Keto…». Cambiar una variable por vez y registrar visitas/ventas.
+- **Segundo experimento**: mejorar foto principal real (ángulo, iluminación, tamaño en encuadre), sin añadir textos que vulneren los requisitos de fotos.
+- **Publicidad**: iniciar con presupuesto controlado, revisar ACOS, conversiones, contribución y términos de búsqueda; no activar campañas para todos los packs sin conocer margen real.
+- **Reputación**: despachos puntuales, respuestas precisas, instrucciones claras, empaque íntegro, evitar promesas nutricionales fuera de etiqueta.
+- **Canales**: no introducir teléfonos, WhatsApp, enlaces externos ni QR comercial en descripción, fotografías, preguntas o empaque de órdenes MELI para inducir compras externas.
+- **Despacho**: revisar costos y tipos de publicación reales del vendedor antes de interpretar $19.990 como umbral efectivo de envío gratis o configurar una oferta.
+- **Seguimiento semanal**: impresiones, visitas, tasa de conversión, pedidos, ticket, mix x1/x2/x3, ACOS, margen por pedido, atrasos, reclamos, dudas frecuentes.
 
-### KPI iniciales propuestos (no datos confirmados)
-- Tasa de conversión por publicación = ventas / visitas.
-- ACOS = inversión publicitaria / ventas atribuidas (verificar definición usada por MELI Ads).
-- Contribución por pedido = ingreso sin IVA - comisiones netas - costos de producto - publicidad - despacho absorbido - embalaje - mano de obra variable.
-- Incidentes de compra = reclamos y cancelaciones / ventas.
-- Entregas sin atraso = pedidos entregados a tiempo / pedidos enviados.
-- Mix de packs = pedidos x1/x2/x3 / total.
-- Horas operativas del dueño y cantidad de pedidos gestionados por delegado.
+## 9. Checklist previo a publicar
 
-## 7. Datos confirmados versus supuestos
+- [ ] Fotografiar las bolsas reales, con rótulo definitivo.
+- [ ] Verificar que Keto Friendly / Low Carb / Sin Azúcar figuren exactamente como declaraciones validadas y aplicables.
+- [ ] Confirmar denominador de los **10 g de proteína** y los **1,8 g de carbohidratos** y utilizarlo en TODOS los elementos comerciales.
+- [ ] Validar receta de preparación final: agua, huevo (opcional o no), temperatura y tiempo.
+- [ ] Adjuntar lista de ingredientes, alérgenos, tabla nutricional, conservación, lote y vencimiento.
+- [ ] Confirmar resolución y alcance sanitario y etiquetado final.
+- [ ] Confirmar categoría, atributos obligatorios, GTIN si aplica, condiciones de packs y SKU.
+- [ ] Pesar y medir paquete físico por formato, obtener tarifas reales de MELI.
+- [ ] Confirmar inventario y procedimiento de preparación/entrega.
+- [ ] Revisar que ninguna imagen ni texto sugiera que se despacha pan horneado.
+- [ ] Revisar visualización móvil y coherencia de título/precio/atributos/cantidad.
 
-**Datos de trabajo aportados por el usuario:** marca MIGA+; producto inicial premezcla de pan de molde; bolsa de 200 g; intención de ofrecer x1/x2/x3 a CLP 7.990, 13.990, 19.990; fórmulas futuras de pan dulce y cinnamon roll; objetivo de ingresos complementarios y operación delegada; la existencia de antecedentes sanitarios fue indicada por el usuario pero su alcance exacto no ha sido auditado.
+## 10. Confirmados, indicados y pendientes
 
-**Datos pendientes:** foto del doypack real, rótulo legal final, tabla nutricional validada, lista ingredientes y alérgenos, resolución aplicable y su titular, código de barras, lote/vencimiento, pesos volumétricos, tarifas finales de Mercado Libre, envío y tipo de publicación, disponibilidad de inventario, receta definitiva y rendimiento validado.
+**Decisiones comerciales del titular:** nombre MIGA+, premezcla pan de molde 200 g, precios x1 $7.990 / x2 $13.990 / x3 $19.990; claims Keto Friendly, Low Carb, Sin Azúcar, 10 g proteína y 1,8 g carbohidratos indicados explícitamente como validados por el titular, y 12 porciones por bolsa.
 
-**Supuestos de marketing:** la unidad será puerta de entrada, x2 podría ser preferido por recurrencia y x3 podría elevar ticket; deben probarse con datos reales. No considerar proyecciones como ventas garantizadas.
+**No inspeccionado en este kit:** la base exacta de cálculo de proteína y carbohidratos, los estudios y rótulos de respaldo, certificado sanitario concreto y fotografías del producto final. Este kit incorpora los atributos como estrategia comercial, pero deja señalada la verificación editorial de denominadores y documentos antes de publicar.
 
-## 8. Fuentes de buenas prácticas
+**Hipótesis a medir:** efecto de títulos sobre búsqueda, preferencia por formatos, conversión, margen por pack, respuesta de la publicidad y recurrencia.
+
+### Buenas prácticas de plataforma
 - https://vendedores.mercadolibre.cl/nota/como-hacer-un-buen-titulo-para-tu-publicacion
 - https://vendedores.mercadolibre.cl/nota/como-crear-publicaciones-efectivas-en-mercado-libre
-- https://vendedores.mercadolibre.cl/aprender/nota/ficha-tecnica-la-mejor-forma-de-mostrar-lo-que-vendes
 - https://www.mercadolibre.cl/fotos.html
 - https://www.mercadolibre.cl/seguro_publicacion.html
-- https://www.bcn.cl/leychile/navegar?idNorma=71271&idVersion=2026-10-02
