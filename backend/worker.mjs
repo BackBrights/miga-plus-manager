@@ -24,7 +24,9 @@ const headers = {
   'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   'Permissions-Policy':'camera=(), microphone=(), geolocation=()'
 };
-const html = (body,status=200,extra={}) => new Response(body,{status,headers:{...headers,'Content-Type':'text/html; charset=utf-8',...extra}});
+// Allow Origin on same-origin form submissions; do not send referrers to external sites.
+// Non-HTML responses (including OAuth redirects) retain no-referrer.
+const html = (body,status=200,extra={}) => new Response(body,{status,headers:{...headers,'Referrer-Policy':'same-origin','Content-Type':'text/html; charset=utf-8',...extra}});
 const redirect = (location,extra={}) => new Response(null,{status:303,headers:{...headers,Location:location,...extra}});
 const esc = val => String(val??'—').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 const money = val => Number.isFinite(val)?new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(val):'—';
