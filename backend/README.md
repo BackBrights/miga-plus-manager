@@ -6,7 +6,7 @@ La demostración en GitHub Pages permanece intacta. El panel conectado se sirve 
 
 1. Crear o ingresar a una cuenta personal en [Cloudflare](https://dash.cloudflare.com/). Mantener Workers Free y revisar los límites. La solución usa un Durable Object con almacenamiento SQLite.
 2. Abrir **Workers & Pages → Create application → GitHub**. Autorizar acceso únicamente al repositorio BackBrights/miga-plus-manager.
-3. Seleccionar la rama `integration-v1` para producción del Worker de prueba, con el directorio raíz `backend`. Nombre del Worker: `miga-plus-manager`. Comando de despliegue: `npx wrangler deploy`. Si se solicita comando de compilación, dejar vacío. No desplegar aún desde main.
+3. Seleccionar la rama `main` para producción del Worker de prueba, con el directorio raíz `backend`. Nombre del Worker: `miga-plus-manager`. Comando de despliegue: `npx wrangler deploy`. Si se solicita comando de compilación, dejar vacío. El directorio backend contiene solo la integración de lectura y no modifica la demo.
 4. Una vez desplegado, copiar el origen exacto del Worker (por ejemplo, `https://miga-plus-manager.<tu-subdominio>.workers.dev`, sin barra final). Si no hay un subdominio disponible, configurar workers.dev primero. En este momento el Worker mostrará "Configuración pendiente".
 5. Ir a Settings → Variables and Secrets. Añadir **PUBLIC_ORIGIN** como variable de texto, y los siguientes tres valores como **Secret**, nunca como variables de compilación ni en GitHub:
    - MELI_CLIENT_SECRET: el Client Secret de MigaPlus Manager, copiado directamente desde Developers.
@@ -20,7 +20,7 @@ La demostración en GitHub Pages permanece intacta. El panel conectado se sirve 
 
 ## Alternativa por terminal (Node.js)
 
-Desde el repositorio clonado: `git switch integration-v1`, `cd backend`, `npm install`, `npm test`, `npx wrangler login`, `npm run deploy`. Después usar el dashboard para el paso 5. La aplicación usa los endpoints de OAuth oficiales, PKCE S256 y el callback HTTPS del Worker.
+Desde el repositorio clonado: `git switch main`, `cd backend`, `npm install`, `npm test`, `npx wrangler login`, `npm run deploy`. Después usar el dashboard para el paso 5. La aplicación usa los endpoints de OAuth oficiales, PKCE S256 y el callback HTTPS del Worker.
 
 ## Alcance y seguridad
 
