@@ -55,13 +55,13 @@ test('protected flow, PKCE, read-only dashboard and rotating refresh token',asyn
     assert.equal(auth.hostname,'auth.mercadolibre.cl');
     assert.equal(auth.searchParams.get('code_challenge_method'),'S256');challenge=auth.searchParams.get('code_challenge');
     const state=auth.searchParams.get('state');
-    assert.equal((await manager.fetch(req('/oauth/callback?code=x&state=wrong','GET',{},session))).status,400);
+    assert.equal((await manager.fetch(req('/oauth/callback?code=x&state=wrong','GET',{},session))).headers.get('location'),'/oauth/result?step=callback');
     assert.equal(exchangeCount,0);
     r=await manager.fetch(req('/oauth/callback?code=valid&state='+encodeURIComponent(state),'GET',{},session));
     assert.equal(r.status,303);assert.equal(exchangeCount,1);
     assert.ok(store.m.get('tokens').ciphertext);
     assert.doesNotMatch(JSON.stringify(store.m.get('tokens')),/access-1|refresh-1/);
-    assert.equal((await manager.fetch(req('/oauth/callback?code=valid&state='+encodeURIComponent(state),'GET',{},session))).status,400);
+    assert.equal((await manager.fetch(req('/oauth/callback?code=valid&state='+encodeURIComponent(state),'GET',{},session))).headers.get('location'),'/oauth/result?step=callback');
     let dashboard=await (await manager.fetch(req('/','GET',{},session))).text();
     assert.match(dashboard,/MIGA\+ prueba/);assert.match(dashboard,/15\.980/);assert.match(dashboard,/TEST &lt;seller&gt;/);
     assert.doesNotMatch(dashboard,/PRIVATE BUYER|access-1|refresh-1/);
@@ -103,4 +103,27 @@ test('same-origin forms send Origin; null and foreign origins remain forbidden',
   assert.match(connect.headers.get('content-security-policy'),/form-action 'self'/);
   assert.equal(connect.headers.get('location'),null);
   assert.match(await connect.text(),/rel="noreferrer" href="https:\/\/auth\.mercadolibre\.cl\/authorization\?/);
+});
+
+test('OAuth errors show only allowed diagnostics after clearing authorization code from URL',async()=>{
+  const manager=new Manager({storage:storage()},env);
+  const signedIn=await manager.fetch(req('/login','POST',{password:env.ADMIN_PASSWORD}));
+  const session=cookie(signedIn);
+  const oldFetch=globalThis.fetch;
+  try{
+    const connect=await manager.fetch(req('/connect','POST',{},session));
+    const markup=await connect.text();
+    const authorization=new URL(markup.match(/rel="noreferrer" href="([^"]+)"/)[1].replaceAll('&amp;','&'));
+    globalThis.fetch=async()=>json({error:'invalid_client',message:'PRIVATE-CREDENTIAL'},401);
+    const callback=await manager.fetch(req('/oauth/callback?code=PRIVATE-CODE&state='+authorization.searchParams.get('state'),'GET',{},session));
+    assert.equal(callback.status,303);
+    const location=callback.headers.get('location');
+    assert.equal(location,'/oauth/result?step=token&status=401&reason=invalid_client');
+    assert.equal(callback.headers.get('referrer-policy'),'no-referrer');
+    const diagnostic=await (await manager.fetch(req(location,'GET',{},session))).text();
+    assert.match(diagnostic,/Intercambio de autorización.*HTTP 401.*invalid_client/);
+    assert.doesNotMatch(diagnostic,/PRIVATE-CREDENTIAL|PRIVATE-CODE/);
+    const injected=await (await manager.fetch(req('/oauth/result?step=PRIVATE-CODE&status=PRIVATE-CREDENTIAL&reason=PRIVATE-CODE','GET',{},session))).text();
+    assert.doesNotMatch(injected,/PRIVATE-CREDENTIAL|PRIVATE-CODE/);
+  }finally{globalThis.fetch=oldFetch;}
 });
