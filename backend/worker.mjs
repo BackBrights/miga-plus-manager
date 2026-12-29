@@ -56,10 +56,28 @@ async function unseal(blob,secret) {
 function configured(env) {
   try {const u=new URL(env.PUBLIC_ORIGIN);return u.protocol==='https:' && !u.hostname.toLowerCase().includes('replace-me') && u.origin===env.PUBLIC_ORIGIN && !!env.MELI_CLIENT_ID && !!env.MELI_CLIENT_SECRET && env.ADMIN_PASSWORD?.length>=16 && env.TOKEN_KEY?.length>=32;}catch{return false;}
 }
-class ApiError extends Error {constructor(status){super('API '+status);this.status=status;}}
+// Never expose upstream response text, URLs, authorization codes or tokens.
+const safeReasons=new Set(['invalid_request','invalid_client','invalid_grant','unauthorized_client','unsupported_grant_type','invalid_scope','access_denied','forbidden','unauthorized','not_found','invalid_token','rate_limit_exceeded','too_many_requests','internal_error','invalid_response','invalid_json','PA_UNAUTHORIZED_RESULT_FROM_POLICIES','pa_unauthorized_result_from_policies','bad_request']);
+class ApiError extends Error {constructor(status,reason=''){super('API '+status);this.status=status;this.reason=safeReasons.has(reason)?reason:'';}}
 async function responseJson(response){
-  if(!response.ok)throw new ApiError(response.status);
-  return response.json();
+  if(!response.ok){
+    let reason='';try{const data=await response.json();if(typeof data?.error==='string')reason=data.error;}catch{}
+    throw new ApiError(response.status,reason);
+  }
+  try{return await response.json();}catch{throw new ApiError(502,'invalid_json');}
+}
+const oauthSteps={callback:'Código o sesión de autorización inválidos o vencidos',token:'Intercambio de autorización por credenciales',account:'Consulta de la cuenta en Mercado Libre',mismatch:'La cuenta no coincide con el vendedor de Chile autorizado',storage:'Guardado seguro de credenciales',internal:'Procesamiento interno de la autorización'};
+function oauthFailure(step,error){
+  const params=new URLSearchParams({step});
+  if(error instanceof ApiError){params.set('status',String(error.status));if(error.reason)params.set('reason',error.reason);}
+  else if(error)params.set('reason',error.name==='TimeoutError'||error.name==='AbortError'?'timeout':'internal_error');
+  return redirect('/oauth/result?'+params);
+}
+function oauthResult(u){
+  const step=u.searchParams.get('step'),status=u.searchParams.get('status')||'',reason=u.searchParams.get('reason')||'';
+  const label=Object.hasOwn(oauthSteps,step)?oauthSteps[step]:oauthSteps.internal;
+  const detail=(/^[1-5][0-9]{2}$/.test(status)?' · HTTP '+status:'')+((safeReasons.has(reason)||reason==='timeout')?' · '+reason:'');
+  return html(page('Autorización','<section class="panel"><h2>No se completó la conexión</h2><p>Etapa: '+esc(label)+esc(detail)+'</p><p>No se modificó ninguna publicación. Regresa al panel para iniciar una autorización nueva.</p><a class="cta" href="/">Volver</a></section>',true));
 }
 async function getApi(path,accessToken) {
   return responseJson(await fetch(API+path,{headers:{Authorization:'Bearer '+accessToken,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(12000)}));
@@ -67,7 +85,7 @@ async function getApi(path,accessToken) {
 async function exchange(env,params) {
   const body=new URLSearchParams({client_id:env.MELI_CLIENT_ID,client_secret:env.MELI_CLIENT_SECRET,...params});
   const out=await responseJson(await fetch(API+'/oauth/token',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded'},body,redirect:'error',signal:AbortSignal.timeout(12000)}));
-  if(typeof out.access_token!=='string'||typeof out.refresh_token!=='string'||!Number.isFinite(Number(out.expires_in)))throw new Error('Invalid token response');
+  if(typeof out.access_token!=='string'||typeof out.refresh_token!=='string'||!Number.isFinite(Number(out.expires_in)))throw new ApiError(502,'invalid_response');
   return {access:out.access_token,refresh:out.refresh_token,expires:Date.now()+Number(out.expires_in)*1000,userId:String(out.user_id??'')};
 }
 export class Manager {
@@ -135,15 +153,22 @@ export class Manager {
       // Keep the strict form policy and let the authenticated user explicitly follow a normal link.
       return html(page('Autorizar Mercado Libre','<section class="panel"><h2>Autoriza MIGA+ en Mercado Libre</h2><p>La conexión está preparada. Continúa al sitio oficial para autorizar tu cuenta vendedora. El enlace vence en 10 minutos.</p><div class="actions"><a class="cta" rel="noreferrer" href="'+esc(url.toString())+'">Continuar a Mercado Libre</a><a class="cta secondary" href="/">Volver</a></div></section>',true));
     }
+    if(path==='/oauth/result'&&req.method==='GET')return oauthResult(u);
     if(path==='/oauth/callback'&&req.method==='GET'){
-      const pending=await this.storage.get('pending'), code=u.searchParams.get('code'), state=u.searchParams.get('state');
-      if(!pending||!state||!code||pending.until<Date.now()||!await same(state,pending.state)||!await same(await hash(cookieValue(req)),pending.session))return html(page('Autorización','<section class="panel"><h2>Autorización no válida o vencida</h2><a class="cta" href="/">Volver</a></section>',true),400);
-      await this.storage.delete('pending');
-      const t=await exchange(env,{grant_type:'authorization_code',code,redirect_uri:env.PUBLIC_ORIGIN+'/oauth/callback',code_verifier:pending.verifier});
-      const me=await getApi('/users/me',t.access);
-      if(me.site_id!=='MLC'||String(me.id)!==t.userId||(env.MELI_SELLER_ID&&String(me.id)!==env.MELI_SELLER_ID))return html(page('Cuenta incorrecta','<section class="panel"><h2>Cuenta no autorizada</h2><p>Conecta tu cuenta vendedora de Chile.</p><a class="cta" href="/">Volver</a></section>',true),403);
-      await this.saveTokens(t);
-      return redirect('/');
+      let step='callback';
+      try{
+        const pending=await this.storage.get('pending'), code=u.searchParams.get('code'), state=u.searchParams.get('state');
+        if(!pending||!state||!code||pending.until<Date.now()||!await same(state,pending.state)||!await same(await hash(cookieValue(req)),pending.session))return oauthFailure('callback');
+        await this.storage.delete('pending');
+        step='token';
+        const t=await exchange(env,{grant_type:'authorization_code',code,redirect_uri:env.PUBLIC_ORIGIN+'/oauth/callback',code_verifier:pending.verifier});
+        step='account';
+        const me=await getApi('/users/me',t.access);
+        if(me.site_id!=='MLC'||String(me.id)!==t.userId||(env.MELI_SELLER_ID&&String(me.id)!==env.MELI_SELLER_ID))return oauthFailure('mismatch');
+        step='storage';
+        await this.saveTokens(t);
+        return redirect('/');
+      }catch(e){return oauthFailure(step,e);}
     }
     if(path==='/'&&req.method==='GET'){
       const t=await this.activeTokens();
