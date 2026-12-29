@@ -35,7 +35,7 @@ test('protected flow, PKCE, read-only dashboard and rotating refresh token',asyn
       return json({id:12345,site_id:'MLC',nickname:'TEST <seller>'});
     }
     if(u.pathname==='/users/12345/items/search')return json({results:['MLC123']});
-    if(u.pathname==='/items/bulk')return json([{status_code:200,body:{title:'MIGA+ prueba',price:7990,available_quantity:3,status:'paused'}}]);
+    if(u.pathname==='/items/bulk')return json([{status_code:200,body:{id:'MLC123',seller_id:12345,shipping:{free_shipping:true},title:'MIGA+ prueba',price:7990,available_quantity:3,status:'paused'}}]);
     if(u.pathname==='/orders/search')return json({paging:{total:1},results:[{status:'paid',currency_id:'CLP',total_amount:15980,date_created:'2026-12-28',buyer:{name:'PRIVATE BUYER'},order_items:[{item:{title:'MIGA+'},quantity:2}]}]});
     if(u.pathname==='/users/12345/items_visits/time_window')return json({total_visits:25});
     throw new Error('Unexpected URL: '+u.pathname);
@@ -147,5 +147,61 @@ test('Workers-compatible manual redirects never forward authorization credential
     const callback=await manager.fetch(req('/oauth/callback?code=PRIVATE-CODE&state='+authorization.searchParams.get('state'),'GET',{},session));
     assert.equal(calls,1);
     assert.equal(callback.headers.get('location'),'/oauth/result?step=token&status=302&reason=redirect_blocked');
+  }finally{globalThis.fetch=oldFetch;}
+});
+
+test('workspace CRUD, pricing, live read modules and cancellation ownership',async()=>{
+  const store=storage(),manager=new Manager({storage:store},env);
+  const signed=await manager.fetch(req('/login','POST',{password:env.ADMIN_PASSWORD})),session=cookie(signed);
+  const read=async(path)=>{const r=await manager.fetch(req(path,'GET',{},session));assert.equal(r.status,200,path);return r.text();};
+  const post=async(path,body)=>manager.fetch(req(path,'POST',body,session));
+  assert.equal((await manager.fetch(req('/marca'))).status,303);
+  assert.match(await read('/marca'),/Manual vivo de marca/);
+  assert.equal((await post('/marca/guardar',{name:'MIGA+',voice:'Cercana <segura>'})).status,303);
+  assert.match(await read('/giulia'),/Cercana &lt;segura&gt;/);
+  assert.equal((await post('/operaciones/guardar',{onHand:12,reserved:3})).status,303);
+  assert.match(await read('/operaciones'),/Bolsas libres/);
+  assert.equal(store.m.get('stock_v1').onHand,12);
+  assert.equal((await post('/operaciones/guardar',{onHand:2,reserved:3})).status,400);
+  assert.match(await read('/pricing'),/8\.083/);
+  let d=await post('/borrador/guardar',{title:'Pan <MIGA>',price:13990,bags:2,stock:3,free:'yes',sku:'PACK2'});
+  assert.equal(d.status,303);const loc=d.headers.get('location'),id=new URL(loc,origin).searchParams.get('id');
+  assert.match(await read(loc),/Pan &lt;MIGA&gt;/);
+  assert.equal((await post('/borrador/guardar',{id,title:'Pack editado',price:13990,bags:2,stock:2,free:'no'})).status,303);
+  assert.match(await read('/publicaciones'),/Pack editado/);
+  assert.equal((await post('/borrador/eliminar',{id})).status,400);
+  assert.equal((await post('/borrador/eliminar',{id,confirm:'yes'})).status,303);
+  assert.equal(store.m.get('drafts_v1').length,0);
+  await manager.saveTokens({access:'test-access',refresh:'test-refresh',expires:Date.now()+1000000,userId:'12345'});
+  const oldFetch=globalThis.fetch,calls=[];
+  const canceled={id:'9876543210123456',seller:{id:12345},status:'cancelled',currency_id:'CLP',total_amount:15980,date_created:'2026-12-28',buyer:{name:'SECRET-BUYER'},cancel_detail:{code:'cancel_code',description:'PRIVATE-REASON'},order_items:[{item:{title:'Pan MIGA+'},quantity:2}]};
+  globalThis.fetch=async(url,options)=>{
+    const u=new URL(url);calls.push(u.pathname);
+    assert.equal(options.method??'GET','GET');
+    assert.equal(options.headers.Authorization,'Bearer test-access');
+    if(u.pathname==='/users/me')return json({id:12345,site_id:'MLC',nickname:'TEST',seller_reputation:{level_id:null,transactions:{canceled:1,completed:0},metrics:{cancellations:{rate:.12,value:1,period:'historic'}}},status:{sell:{allow:false}}});
+    if(u.pathname==='/users/12345/items/search')return json({results:['MLC123','MLC456']});
+    if(u.pathname==='/items/bulk')return json([123,456].map((id,i)=>({code:200,body:{id:'MLC'+id,seller_id:12345,title:'Pan MIGA+',price:7990,available_quantity:4,status:'paused',shipping:{free_shipping:i===0}}})));
+    if(u.pathname.endsWith('/visits/time_window'))return json({total_visits:3});
+    if(u.pathname==='/items/MLC123/description')return json({plain_text:'Descripción original'});
+    if(u.pathname==='/orders/search')return json({results:u.searchParams.get('order.status')==='cancelled'?[canceled]:[],paging:{total:1}});
+    if(u.pathname==='/orders/9876543210123456')return json(canceled);
+    if(u.pathname==='/orders/999999')return json({...canceled,seller:{id:9},order_items:[{item:{title:'OTHER-SELLER-PRIVATE'},quantity:2}]});
+    if(u.pathname==='/advertising/advertisers')return json({advertisers:[{advertiser_id:555,site_id:'MLC',advertiser_name:'TEST ADS'}]});
+    if(u.pathname.includes('/campaigns/search'))return json({results:[{name:'Campaña prueba',status:'paused',metrics:{prints:10,clicks:2,cost:100,roas:2}}]});
+    if(u.pathname.startsWith('/seller-promotions/'))return json({error:'forbidden'},403);
+    throw new Error('Unexpected URL '+u.pathname);
+  };
+  try{
+    const items=await read('/publicaciones');
+    assert.match(items,/MLC123/);assert.match(items,/MLC456/);assert.match(items,/Envío gratis/);assert.match(items,/Sin envío gratis/);
+    assert.match(await read('/borrador?source=MLC123'),/Descripción original/);
+    const health=await read('/salud');assert.match(health,/No habilitada/);assert.match(health,/12%/);assert.match(health,/Sin nivel informado/);
+    const orders=await read('/pedidos?orden=9876543210123456');
+    assert.match(orders,/9876543210123456/);assert.match(orders,/cancel_code/);assert.doesNotMatch(orders,/SECRET-BUYER|PRIVATE-REASON/);
+    assert.doesNotMatch(await read('/pedidos?orden=999999'),/OTHER-SELLER-PRIVATE/);
+    assert.match(await read('/publicidad'),/Campaña prueba/);
+    const before=calls.length;await read('/promociones');assert.equal(calls.length,before);
+    assert.match(await read('/promociones?consultar=1'),/HTTP 403/);
   }finally{globalThis.fetch=oldFetch;}
 });
