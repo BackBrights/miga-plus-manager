@@ -82,3 +82,20 @@ test('rate limits failed passwords and refuses foreign origin',async()=>{
   assert.equal((await manager.fetch(req('/login','POST',{password:'nope'}))).status,429);
   assert.equal((await manager.fetch(req('/login','POST',{password:env.ADMIN_PASSWORD},'',false))).status,403);
 });
+
+test('same-origin forms send Origin; null and foreign origins remain forbidden',async()=>{
+  const manager=new Manager({storage:storage()},env);
+  const login=await manager.fetch(req('/'));
+  assert.equal(login.headers.get('referrer-policy'),'same-origin');
+  for(const supplied of ['null','https://evil.example',null]){
+    const headers={'Content-Type':'application/x-www-form-urlencoded'};
+    if(supplied!==null)headers.origin=supplied;
+    const response=await manager.fetch(new Request(origin+'/login',{method:'POST',headers,body:new URLSearchParams({password:env.ADMIN_PASSWORD})}));
+    assert.equal(response.status,403);
+  }
+  const signedIn=await manager.fetch(req('/login','POST',{password:env.ADMIN_PASSWORD}));
+  assert.equal(signedIn.status,303);
+  const connect=await manager.fetch(req('/connect','POST',{},cookie(signedIn)));
+  assert.equal(connect.status,303);
+  assert.equal(connect.headers.get('referrer-policy'),'no-referrer');
+});
