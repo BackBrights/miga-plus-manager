@@ -16,6 +16,7 @@ test('protected flow, PKCE, read-only dashboard and rotating refresh token',asyn
   let exchangeCount=0, failOnce=false;
   const oldFetch=globalThis.fetch;
   globalThis.fetch=async (url,options)=>{
+    assert.equal(options.redirect,'manual');
     const u=new URL(url); calls.push({url:u.pathname,method:options?.method??'GET'});
     if(u.pathname==='/oauth/token'){
       exchangeCount++;
@@ -125,5 +126,26 @@ test('OAuth errors show only allowed diagnostics after clearing authorization co
     assert.doesNotMatch(diagnostic,/PRIVATE-CREDENTIAL|PRIVATE-CODE/);
     const injected=await (await manager.fetch(req('/oauth/result?step=PRIVATE-CODE&status=PRIVATE-CREDENTIAL&reason=PRIVATE-CODE','GET',{},session))).text();
     assert.doesNotMatch(injected,/PRIVATE-CREDENTIAL|PRIVATE-CODE/);
+  }finally{globalThis.fetch=oldFetch;}
+});
+
+test('Workers-compatible manual redirects never forward authorization credentials',async()=>{
+  const manager=new Manager({storage:storage()},env);
+  const signedIn=await manager.fetch(req('/login','POST',{password:env.ADMIN_PASSWORD}));
+  const session=cookie(signedIn), oldFetch=globalThis.fetch;
+  let calls=0;
+  try{
+    const connect=await manager.fetch(req('/connect','POST',{},session));
+    const markup=await connect.text();
+    const authorization=new URL(markup.match(/rel="noreferrer" href="([^"]+)"/)[1].replaceAll('&amp;','&'));
+    globalThis.fetch=async(url,options)=>{
+      calls++;
+      assert.equal(url,'https://api.mercadolibre.com/oauth/token');
+      assert.equal(options.redirect,'manual');
+      return new Response(null,{status:302,headers:{Location:'https://example.invalid/never-follow'}});
+    };
+    const callback=await manager.fetch(req('/oauth/callback?code=PRIVATE-CODE&state='+authorization.searchParams.get('state'),'GET',{},session));
+    assert.equal(calls,1);
+    assert.equal(callback.headers.get('location'),'/oauth/result?step=token&status=302&reason=redirect_blocked');
   }finally{globalThis.fetch=oldFetch;}
 });

@@ -57,9 +57,12 @@ function configured(env) {
   try {const u=new URL(env.PUBLIC_ORIGIN);return u.protocol==='https:' && !u.hostname.toLowerCase().includes('replace-me') && u.origin===env.PUBLIC_ORIGIN && !!env.MELI_CLIENT_ID && !!env.MELI_CLIENT_SECRET && env.ADMIN_PASSWORD?.length>=16 && env.TOKEN_KEY?.length>=32;}catch{return false;}
 }
 // Never expose upstream response text, URLs, authorization codes or tokens.
-const safeReasons=new Set(['invalid_request','invalid_client','invalid_grant','unauthorized_client','unsupported_grant_type','invalid_scope','access_denied','forbidden','unauthorized','not_found','invalid_token','rate_limit_exceeded','too_many_requests','internal_error','invalid_response','invalid_json','PA_UNAUTHORIZED_RESULT_FROM_POLICIES','pa_unauthorized_result_from_policies','bad_request']);
+const safeReasons=new Set(['invalid_request','invalid_client','invalid_grant','unauthorized_client','unsupported_grant_type','invalid_scope','access_denied','forbidden','unauthorized','not_found','invalid_token','rate_limit_exceeded','too_many_requests','internal_error','invalid_response','invalid_json','PA_UNAUTHORIZED_RESULT_FROM_POLICIES','pa_unauthorized_result_from_policies','bad_request','redirect_blocked','request_failed']);
 class ApiError extends Error {constructor(status,reason=''){super('API '+status);this.status=status;this.reason=safeReasons.has(reason)?reason:'';}}
+// Workers compatibility before 2026-12-22 does not support redirect:'error'.
+// Manual mode never follows redirects; reject all redirect responses before reading them.
 async function responseJson(response){
+  if(response.status>=300&&response.status<400)throw new ApiError(response.status,'redirect_blocked');
   if(!response.ok){
     let reason='';try{const data=await response.json();if(typeof data?.error==='string')reason=data.error;}catch{}
     throw new ApiError(response.status,reason);
@@ -70,7 +73,7 @@ const oauthSteps={callback:'Código o sesión de autorización inválidos o venc
 function oauthFailure(step,error){
   const params=new URLSearchParams({step});
   if(error instanceof ApiError){params.set('status',String(error.status));if(error.reason)params.set('reason',error.reason);}
-  else if(error)params.set('reason',error.name==='TimeoutError'||error.name==='AbortError'?'timeout':'internal_error');
+  else if(error)params.set('reason',error.name==='TimeoutError'||error.name==='AbortError'?'timeout':error.name==='TypeError'?'request_failed':'internal_error');
   return redirect('/oauth/result?'+params);
 }
 function oauthResult(u){
@@ -80,11 +83,11 @@ function oauthResult(u){
   return html(page('Autorización','<section class="panel"><h2>No se completó la conexión</h2><p>Etapa: '+esc(label)+esc(detail)+'</p><p>No se modificó ninguna publicación. Regresa al panel para iniciar una autorización nueva.</p><a class="cta" href="/">Volver</a></section>',true));
 }
 async function getApi(path,accessToken) {
-  return responseJson(await fetch(API+path,{headers:{Authorization:'Bearer '+accessToken,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(12000)}));
+  return responseJson(await fetch(API+path,{headers:{Authorization:'Bearer '+accessToken,Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(12000)}));
 }
 async function exchange(env,params) {
   const body=new URLSearchParams({client_id:env.MELI_CLIENT_ID,client_secret:env.MELI_CLIENT_SECRET,...params});
-  const out=await responseJson(await fetch(API+'/oauth/token',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded'},body,redirect:'error',signal:AbortSignal.timeout(12000)}));
+  const out=await responseJson(await fetch(API+'/oauth/token',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded'},body,redirect:'manual',signal:AbortSignal.timeout(12000)}));
   if(typeof out.access_token!=='string'||typeof out.refresh_token!=='string'||!Number.isFinite(Number(out.expires_in)))throw new ApiError(502,'invalid_response');
   return {access:out.access_token,refresh:out.refresh_token,expires:Date.now()+Number(out.expires_in)*1000,userId:String(out.user_id??'')};
 }
