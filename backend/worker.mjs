@@ -1,3 +1,4 @@
+import { esc,money,num,page,table,metric,cta,notice,empty,dateCL,packGuess,listingTable,draftList,draftDefaults,parseDraft,draftForm,brandDefaults,parseBrand,brandForm,pricingPage,stockForm,parseStock,giuliaPage,adsPage,promosPage,healthPage,sanitizeOrder,ordersPage } from './manager-ui.mjs';
 const API = 'https://api.mercadolibre.com';
 const AUTH = 'https://auth.mercadolibre.cl/authorization';
 const COOKIE = '__Host-miga-session';
@@ -28,19 +29,7 @@ const headers = {
 // Non-HTML responses (including OAuth redirects) retain no-referrer.
 const html = (body,status=200,extra={}) => new Response(body,{status,headers:{...headers,'Referrer-Policy':'same-origin','Content-Type':'text/html; charset=utf-8',...extra}});
 const redirect = (location,extra={}) => new Response(null,{status:303,headers:{...headers,Location:location,...extra}});
-const esc = val => String(val??'—').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
-const money = val => Number.isFinite(val)?new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(val):'—';
-const num = v => typeof v==='number' && Number.isFinite(v)?v:null;
-const style = `
-*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#243125;font-family:system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:30px 22px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d9ded5;padding-bottom:20px;gap:12px}h1{font-size:30px;margin:0}h2{margin:0 0 14px;font-size:22px}h3{font-size:13px;color:#647263;font-weight:500;margin:0 0 8px}small,.muted{color:#61705d;font-size:13px}.panel{background:white;border:1px solid #dae0d5;border-radius:12px;padding:20px;margin-top:20px}.login{max-width:440px;margin:60px auto}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-top:20px}.metric{background:#fff;padding:18px;border:1px solid #dae0d5;border-radius:10px}.metric b{font-size:25px}.tag{background:#e8efdf;color:#32502e;padding:5px 10px;border-radius:20px;font-size:13px;display:inline-block}button,a.cta{background:#344d2f;color:#fff;border:0;border-radius:7px;padding:11px 16px;font:inherit;text-decoration:none;cursor:pointer}.secondary{background:#e8ebe4;color:#2a3e27}form{display:inline}label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}input{display:block;width:100%;padding:12px;border:1px solid #cdd5c7;border-radius:7px;font:inherit;margin-bottom:18px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}td,th{padding:11px 9px;border-bottom:1px solid #e7eae4}th{font-size:12px;color:#626f5f}.scroll{overflow-x:auto}.warn{background:#fff4de;color:#644516;padding:12px;border-radius:6px;margin:12px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:-1px}.brand span{color:#6d8756}
-`;
-function page(title,content,session=false){
-  return '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><style>'+style+'</style><main><header><div><h1 class="brand">miga<span>+</span></h1><small>Manager · Mercado Libre Chile</small></div>'+(session?'<form action="/logout" method="post"><button class="secondary">Cerrar sesión</button></form>':'')+'</header>'+content+'</main></html>';
-}
 const loginPage = (message='') => page('Acceso · MIGA+','<section class="panel login"><h2>Acceso privado</h2><p class="muted">Panel interno de MIGA+. No ingreses tu contraseña de Mercado Libre aquí.</p>'+(message?'<p class="warn">'+esc(message)+'</p>':'')+'<form action="/login" method="post"><label for="password">Clave del panel</label><input id="password" name="password" type="password" required maxlength="256" autocomplete="current-password"><button>Ingresar</button></form></section>');
-const rows = (arr,columns)=>arr.map(row=>'<tr>'+columns.map(key=>'<td>'+esc(row[key])+'</td>').join('')+'</tr>').join('');
-const table = (arr,head,keys)=>!arr?.length?'<p class="muted">Sin registros disponibles.</p>':'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows(arr,keys)+'</tbody></table></div>';
-const metric = (label,value)=>'<div class="metric"><h3>'+esc(label)+'</h3><b>'+esc(value)+'</b></div>';
 async function aesKey(secret) {
   if(typeof secret!=='string'||secret.length<32) throw new Error('Missing encryption key');
   return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',encoder.encode(secret)),{name:'AES-GCM'},false,['encrypt','decrypt']);
@@ -82,8 +71,8 @@ function oauthResult(u){
   const detail=(/^[1-5][0-9]{2}$/.test(status)?' · HTTP '+status:'')+((safeReasons.has(reason)||reason==='timeout')?' · '+reason:'');
   return html(page('Autorización','<section class="panel"><h2>No se completó la conexión</h2><p>Etapa: '+esc(label)+esc(detail)+'</p><p>No se modificó ninguna publicación. Regresa al panel para iniciar una autorización nueva.</p><a class="cta" href="/">Volver</a></section>',true));
 }
-async function getApi(path,accessToken) {
-  return responseJson(await fetch(API+path,{headers:{Authorization:'Bearer '+accessToken,Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(12000)}));
+async function getApi(path,accessToken,extraHeaders={}) {
+  return responseJson(await fetch(API+path,{headers:{Authorization:'Bearer '+accessToken,Accept:'application/json',...extraHeaders},redirect:'manual',signal:AbortSignal.timeout(12000)}));
 }
 async function exchange(env,params) {
   const body=new URLSearchParams({client_id:env.MELI_CLIENT_ID,client_secret:env.MELI_CLIENT_SECRET,...params});
@@ -173,33 +162,176 @@ export class Manager {
         return redirect('/');
       }catch(e){return oauthFailure(step,e);}
     }
+    const workspace=await this.workspace(req,u);if(workspace)return workspace;
     if(path==='/'&&req.method==='GET'){
       const t=await this.activeTokens();
-      if(!t)return html(page('Conectar','<section class="panel"><h2>Conecta Mercado Libre</h2><p>El acceso inicial solo consulta información. No hay modificación de publicaciones, ventas ni stock.</p><form method="post" action="/connect"><button>Autorizar en Mercado Libre</button></form></section>',true));
+      if(!t)return html(page('Conectar','<section class="panel"><h2>Conecta Mercado Libre</h2><p>El acceso inicial solo consulta información. No hay modificación de publicaciones, ventas ni stock.</p><form method="post" action="/connect"><button>Autorizar en Mercado Libre</button></form></section>',true,'/'));
       try{return html(await this.dashboard(t));}
       catch(e){if(e instanceof ApiError&&e.status===401){const refreshed=await this.activeTokens(true);return refreshed?html(await this.dashboard(refreshed)):redirect('/');}throw e;}
     }
     return html(page('No encontrado','<a href="/">Volver</a>',true),404);
   }
-  async dashboard(t){
+  async who(t){
     const who=await getApi('/users/me',t.access);
     if(who.site_id!=='MLC'||String(who.id)!==t.userId)throw new Error('Account mismatch');
-    const id=encodeURIComponent(t.userId), warnings=[];
-    async function safe(label,path){
-      try{return await getApi(path,t.access);}catch(e){if(e instanceof ApiError&&e.status===401)throw e;warnings.push(label+' no disponible.');return null;}
+    return who;
+  }
+  async safe(label,path,t,warnings,extraHeaders={}){
+    try{return await getApi(path,t.access,extraHeaders);}catch(e){
+      if(e instanceof ApiError&&e.status===401)throw e;
+      warnings.push(label+' no disponible'+(e instanceof ApiError?' (HTTP '+e.status+')':'')+'.');
+      return null;
     }
-    const now=new Date(), from=new Date(now.getTime()-30*86400000);
-    let [found,orders,visits]=await Promise.all([
-      safe('Publicaciones','/users/'+id+'/items/search?limit=50'),
-      safe('Ventas','/orders/search?seller='+id+'&order.status=paid&order.date_created.from='+encodeURIComponent(from.toISOString())+'&order.date_created.to='+encodeURIComponent(now.toISOString())+'&sort=date_desc&limit=50'),
-      safe('Visitas','/users/'+id+'/items_visits/time_window?last=30&unit=day')
-    ]);
-    const ids=(found?.results||[]).filter(x=>typeof x==='string'&&/^MLC\d+$/.test(x)).slice(0,50);
+  }
+  async live(fn,onMissing,onError){
+    try{
+      let t=await this.activeTokens();if(!t)return onMissing();
+      try{return await fn(t);}catch(e){if(!(e instanceof ApiError)||e.status!==401)throw e;}
+      t=await this.activeTokens(true);return t?await fn(t):onMissing();
+    }catch(e){return onError('Consulta no disponible'+(e instanceof ApiError?' (HTTP '+e.status+')':'')+'.');}
+  }
+  async listings(t,warnings,withVisits=false){
+    const found=await this.safe('Publicaciones','/users/'+encodeURIComponent(t.userId)+'/items/search?limit=50',t,warnings);
+    const ids=(Array.isArray(found?.results)?found.results:[]).filter(x=>typeof x==='string'&&/^MLC\d+$/.test(x)).slice(0,50);
+    if(num(found?.paging?.total)>50)warnings.push('Se muestran hasta 50 publicaciones.');
     const items=[];
     for(let i=0;i<ids.length;i+=20){
-      const batch=await safe('Detalle de publicaciones','/items/bulk?ids='+encodeURIComponent(ids.slice(i,i+20).join(',')));
-      if(Array.isArray(batch))for(const entry of batch){const d=entry.body;if(d&&Number(entry.status_code)===200)items.push({name:d.title,price:money(num(d.price)),stock:num(d.available_quantity),status:d.status});}
+      const requested=ids.slice(i,i+20);
+      const batch=await this.safe('Detalle de publicaciones','/items/bulk?ids='+encodeURIComponent(requested.join(',')),t,warnings);
+      if(Array.isArray(batch))for(const entry of batch){
+        const d=entry?.body;
+        if(!d||Number(entry.status_code??entry.code)!==200||!requested.includes(d.id)||(d.seller_id!=null&&String(d.seller_id)!==t.userId))continue;
+        items.push({id:d.id,name:d.title,rawPrice:num(d.price),price:money(num(d.price)),stock:num(d.available_quantity),status:d.status,free:typeof d.shipping?.free_shipping==='boolean'?d.shipping.free_shipping:null,visits:null});
+      }
     }
+    if(items.length<ids.length)warnings.push('No se recuperaron todos los detalles de publicaciones.');
+    if(withVisits){
+      for(let i=0;i<Math.min(items.length,20);i+=5)await Promise.all(items.slice(i,Math.min(i+5,20)).map(async d=>{
+        const v=await this.safe('Visitas de '+d.id,'/items/'+d.id+'/visits/time_window?last=30&unit=day',t,warnings);
+        d.visits=num(v?.total_visits);
+      }));
+      if(items.length>20)warnings.push('Visitas individuales consultadas para las primeras 20 publicaciones.');
+    }
+    return items;
+  }
+  orderPath(t,status){
+    const now=new Date(),from=new Date(now.getTime()-30*86400000);
+    return '/orders/search?'+new URLSearchParams({seller:t.userId,'order.status':status,'order.date_created.from':from.toISOString(),'order.date_created.to':now.toISOString(),sort:'date_desc',limit:'50'});
+  }
+  async workspace(req,u){
+    const path=u.pathname, method=req.method;
+    const view=(title,body,active=path,status=200)=>html(page(title,body,true,active),status);
+    const brand=async()=>({...brandDefaults,...(await this.storage.get('brand_v1')||{})});
+    const drafts=async()=>await this.storage.get('drafts_v1')||[];
+    const localPaths=['/borrador/guardar','/borrador/eliminar','/marca/guardar','/operaciones/guardar'];
+    if(method==='POST'&&localPaths.includes(path)){
+      if(Number(req.headers.get('content-length')||0)>65000)return view('Solicitud demasiado grande',empty('Reduce el contenido.'),'/publicaciones',413);
+      if(!req.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded'))return view('Solicitud inválida',empty('Formato inválido.'),'/publicaciones',400);
+      const raw=await req.text();if(raw.length>65000)return view('Solicitud demasiado grande',empty('Reduce el contenido.'),'/publicaciones',413);
+      const form=new URLSearchParams(raw);
+      if(path==='/marca/guardar'){
+        const b=parseBrand(form);if(!b.name)return view('Identidad de marca',notice('El nombre es obligatorio.')+brandForm(b,false),'/marca',400);
+        await this.storage.put('brand_v1',b);return redirect('/marca?guardado=1');
+      }
+      if(path==='/operaciones/guardar'){
+        const stock=parseStock(form);if(!stock)return view('Inventario',notice('Las cantidades deben ser enteros válidos y las reservas no pueden superar las existencias.')+stockForm(await this.storage.get('stock_v1'),false),'/operaciones',400);
+        await this.storage.put('stock_v1',stock);return redirect('/operaciones?guardado=1');
+      }
+      const list=await drafts();
+      if(path==='/borrador/eliminar'){
+        if(form.get('confirm')!=='yes'||!list.some(d=>d.id===form.get('id')))return view('Borradores',notice('No se confirmó un borrador válido.'),'/publicaciones',400);
+        await this.storage.put('drafts_v1',list.filter(d=>d.id!==form.get('id')));return redirect('/publicaciones');
+      }
+      const d=parseDraft(form);
+      if(!d)return view('Borrador',notice('Revisa título, cantidad, precio y stock.')+draftForm(draftDefaults,await brand()),'/publicaciones',400);
+      if(d.id){
+        const i=list.findIndex(x=>x.id===d.id);
+        if(i<0||list[i].source!==d.source)return view('Borrador',notice('El borrador no existe o cambió de referencia.'),'/publicaciones',404);
+        list[i]={...d,updated:new Date().toISOString()};
+      }else{
+        if(list.length>=50)return view('Borradores',notice('Límite de 50 borradores locales alcanzado.'),'/publicaciones',400);
+        d.id=random(16);list.unshift({...d,updated:new Date().toISOString()});
+      }
+      await this.storage.put('drafts_v1',list);return redirect('/borrador?id='+d.id+'&guardado=1');
+    }
+    if(method!=='GET')return null;
+    const missing=()=>notice('Conecta Mercado Libre desde Resumen para consultar datos reales.');
+    const saved=u.searchParams.get('guardado')==='1';
+    if(path==='/marca')return view('Identidad de marca',brandForm(await brand(),saved));
+    if(path==='/operaciones')return view('Inventario',stockForm(await this.storage.get('stock_v1'),saved));
+    if(path==='/pricing')return view('Simulador de precios',pricingPage(u.searchParams));
+    if(path==='/giulia')return view('Brief para Giulia',giuliaPage(await brand(),await drafts()));
+    if(path==='/publicaciones'){
+      const list=await drafts();
+      const render=(items,warnings)=>view('Publicaciones','<section class="panel"><div class="heading"><h2>Publicaciones en Mercado Libre</h2>'+cta('/borrador','+ Nueva publicación')+'</div><p class="muted">Consulta real. Identificamos cada publicación por ID y modalidad de envío; el stock corresponde a packs publicados.</p>'+warnings.map(w=>notice(w)).join('')+listingTable(items,true)+'</section><section class="panel"><div class="heading"><h2>Borradores locales</h2>'+cta('/borrador','Nuevo borrador',true)+'</div>'+draftList(list)+'</section>');
+      return this.live(async t=>{const warnings=[];return render(await this.listings(t,warnings,true),warnings);},()=>render([],['Cuenta desconectada.']),msg=>render([],[msg]));
+    }
+    if(path==='/borrador'){
+      const b=await brand(),id=u.searchParams.get('id'),source=u.searchParams.get('source');
+      const render=(d,msg='',status=200)=>view('Editor de publicaciones',draftForm(d,b,msg|| (saved?'Borrador guardado. No se modificó Mercado Libre.':''),saved&&!msg),'/publicaciones',status);
+      if(id){const d=(await drafts()).find(x=>x.id===id);return d?render(d):view('Borrador',notice('No se encontró el borrador.'),'/publicaciones',404);}
+      if(!source)return render(draftDefaults);
+      if(!/^MLC\d+$/.test(source))return view('Borrador',notice('ID de publicación inválido.'),'/publicaciones',400);
+      return this.live(async t=>{
+        const warnings=[],items=await this.listings(t,warnings),d=items.find(x=>x.id===source);
+        if(!d)return view('Borrador',notice('No se recuperó una publicación de esta cuenta con ese ID.'),'/publicaciones',404);
+        const desc=await this.safe('Descripción','/items/'+source+'/description',t,warnings);
+        const msg=['Verifica formato y datos antes de guardar.',...warnings,d.free==null?'Modalidad de envío no informada; revisa el campo.':''].filter(Boolean).join(' ');
+        return render({...draftDefaults,source,title:d.name,bags:packGuess(d.name),price:d.rawPrice??7990,stock:d.stock??0,free:d.free===true,description:typeof desc?.plain_text==='string'?desc.plain_text.slice(0,6000):''},msg);
+      },()=>view('Editor de publicaciones',missing(),'/publicaciones'),msg=>view('Editor de publicaciones',notice(msg),'/publicaciones'));
+    }
+    if(path==='/salud')return this.live(async t=>view('Salud de la cuenta',healthPage(await this.who(t))),()=>view('Salud de la cuenta',missing()),msg=>view('Salud de la cuenta',notice(msg)));
+    if(path==='/pedidos'){
+      const lookup=u.searchParams.get('orden')||'';
+      return this.live(async t=>{
+        const warnings=[];
+        const [paid,cancelled,manual]=await Promise.all([
+          this.safe('Órdenes pagadas',this.orderPath(t,'paid'),t,warnings),
+          this.safe('Canceladas',this.orderPath(t,'cancelled'),t,warnings),
+          this.safe('Canceladas manualmente',this.orderPath(t,'manually_cancelled'),t,warnings)
+        ]);
+        const rows=x=>Array.isArray(x?.results)?x.results.filter(o=>o.seller?.id==null||String(o.seller.id)===t.userId):[];
+        const p=rows(paid).filter(o=>o.status==='paid').map(sanitizeOrder);
+        const c=[...new Map([...rows(cancelled),...rows(manual)].filter(o=>['cancelled','manually_cancelled'].includes(o.status)).map(o=>[String(o.id),sanitizeOrder(o)])).values()];
+        let detail=null;
+        if(/^\d{1,30}$/.test(lookup)){
+          const o=await this.safe('Detalle de orden','/orders/'+lookup,t,warnings);
+          if(o&&String(o.seller?.id)===t.userId)detail=sanitizeOrder(o);
+        }
+        if([paid,cancelled,manual].some(x=>num(x?.paging?.total)>50))warnings.push('Consulta limitada a 50 órdenes por estado.');
+        return view('Pedidos',ordersPage(p,c,detail,warnings,lookup.slice(0,30),!!lookup));
+      },()=>view('Pedidos',missing()),msg=>view('Pedidos',notice(msg)));
+    }
+    if(path==='/promociones'){
+      if(u.searchParams.get('consultar')!=='1')return view('Promociones',promosPage([],false,[]));
+      return this.live(async t=>{
+        const warnings=[],r=await this.safe('Promociones','/seller-promotions/users/'+encodeURIComponent(t.userId)+'?app_version=v2',t,warnings);
+        return view('Promociones',promosPage(Array.isArray(r?.results)?r.results.slice(0,50):[],true,warnings));
+      },()=>view('Promociones',promosPage([],true,['Cuenta desconectada.'])),msg=>view('Promociones',promosPage([],true,[msg])));
+    }
+    if(path==='/publicidad'){
+      return this.live(async t=>{
+        const warnings=[],r=await this.safe('Anunciantes','/advertising/advertisers?product_id=PADS',t,warnings,{'api-version':'1'});
+        const advertisers=(Array.isArray(r?.advertisers)?r.advertisers:Array.isArray(r)?r:[]).filter(a=>a.site_id==='MLC'&&/^\d+$/.test(String(a.advertiser_id))).slice(0,5);
+        const now=new Date(),from=new Date(now.getTime()-30*86400000),campaigns=[];
+        for(const a of advertisers){
+          const query=new URLSearchParams({limit:'50',offset:'0',date_from:from.toISOString().slice(0,10),date_to:now.toISOString().slice(0,10),metrics:'prints,clicks,cost,total_amount,roas'});
+          const c=await this.safe('Campañas de Product Ads','/advertising/MLC/advertisers/'+a.advertiser_id+'/product_ads/campaigns/search?'+query,t,warnings,{'api-version':'2'});
+          if(Array.isArray(c?.results))for(const x of c.results.slice(0,50))campaigns.push({...x,account:a.advertiser_name??a.advertiser_id});
+        }
+        return view('Publicidad',adsPage(advertisers,campaigns,warnings));
+      },()=>view('Publicidad',adsPage([],[],['Cuenta desconectada.'])),msg=>view('Publicidad',adsPage([],[],[msg])));
+    }
+    return null;
+  }
+  async dashboard(t){
+    const who=await this.who(t);
+    const id=encodeURIComponent(t.userId), warnings=[];
+    const [items,orders,visits]=await Promise.all([
+      this.listings(t,warnings),
+      this.safe('Ventas',this.orderPath(t,'paid'),t,warnings),
+      this.safe('Visitas','/users/'+id+'/items_visits/time_window?last=30&unit=day',t,warnings)
+    ]);
     const allOrders=Array.isArray(orders?.results)?orders.results:[];
     const paid=allOrders.filter(o=>o.status==='paid'&&o.currency_id==='CLP');
     const totalOrders=num(orders?.paging?.total);
@@ -209,10 +341,11 @@ export class Manager {
     const report='<section class="panel"><span class="tag">Conectado · Solo lectura</span><h2 style="margin-top:12px">'+esc(who.nickname)+'</h2><p class="muted">Datos solicitados a Mercado Libre en esta visita. Ventana móvil de 30 días.</p><div class="actions"><a class="cta" href="/">Actualizar</a><form method="post" action="/disconnect"><button class="secondary">Desconectar localmente</button></form></div></section>'
       +(warnings.length?'<p class="warn">'+esc(warnings.join(' '))+'</p>':'')
       +'<div class="metrics">'+metric('Visitas · 30 días',num(visits?.total_visits)??'—')+metric('Órdenes pagadas · 30 días',totalOrders??'—')+metric('Facturación bruta · CLP',money(gross))+metric('Unidades de publicación',quantities??'—')+'</div>'
-      +'<section class="panel"><h2>Publicaciones</h2><p class="muted">Hasta 50 publicaciones. Stock expresado en unidades de cada publicación, no bolsas físicas.</p>'+table(items,['Producto','Precio','Stock','Estado'],['name','price','stock','status'])+'</section>'
-      +'<section class="panel"><h2>Ventas pagadas</h2><p class="muted">Hasta 50 órdenes. Sin datos de compradores. Si el total excede 50, facturación y unidades aparecen sin calcular.</p>'+table(orderRows,['Fecha','Productos','Importe'],['date','products','amount'])+'</section>'
+      +'<section class="panel"><h2>Publicaciones</h2><p class="muted">Hasta 50 publicaciones. Stock expresado en unidades de cada publicación, no bolsas físicas.</p>'+listingTable(items)+'</section>'
+      +'<section class="panel"><div class="heading"><h2>Ventas pagadas</h2><a href="/pedidos">Ver pedidos y cancelaciones</a></div><p class="muted">Hasta 50 órdenes. Sin datos de compradores. Si el total excede 50, facturación y unidades aparecen sin calcular.</p>'+table(orderRows,['Fecha','Productos','Importe'],['date','products','amount'])+'</section>'
       +'<p class="muted">No se calcula margen ni conversión hasta validar comisiones, envío, impuestos, atribución y cantidades físicas por SKU. Las órdenes canceladas pueden no aparecer en esta consulta.</p>';
-    return page('Panel de gestión · MIGA+',report,true);
+    const quick='<section class="panel"><div class="heading"><h2>Salud de la cuenta</h2>'+cta('/salud','Ver monitor',true)+'</div><div class="metrics">'+metric('Reputación',who.seller_reputation?.level_id??'Sin nivel informado')+metric('Cancelaciones históricas informadas',num(who.seller_reputation?.transactions?.canceled))+metric('Habilitada para vender',who.status?.sell?.allow===true?'Sí':who.status?.sell?.allow===false?'No':'No informado')+'</div></section>';
+    return page('Resumen',report+quick,true,'/');
   }
 }
 export default {
