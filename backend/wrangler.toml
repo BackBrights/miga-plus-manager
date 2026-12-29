@@ -1,0 +1,17 @@
+name = "miga-plus-manager"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+keep_vars = true
+
+[vars]
+MELI_CLIENT_ID = "7240120397578380"
+# PUBLIC_ORIGIN se define como variable de runtime en el dashboard.
+
+[[durable_objects.bindings]]
+name = "MANAGER"
+class_name = "Manager"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Manager"]
