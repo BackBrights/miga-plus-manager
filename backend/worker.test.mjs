@@ -49,7 +49,9 @@ test('protected flow, PKCE, read-only dashboard and rotating refresh token',asyn
     assert.ok(r.headers.get('set-cookie').includes('HttpOnly'));
     assert.match(await (await manager.fetch(req('/','GET',{},session))).text(),/Conecta Mercado Libre/);
     r=await manager.fetch(req('/connect','POST',{},session));
-    assert.equal(r.status,303);const auth=new URL(r.headers.get('location'));
+    assert.equal(r.status,200);const markup=await r.text();
+    assert.match(markup,/Continuar a Mercado Libre/);
+    const auth=new URL(markup.match(/rel="noreferrer" href="([^"]+)"/)[1].replaceAll('&amp;','&'));
     assert.equal(auth.hostname,'auth.mercadolibre.cl');
     assert.equal(auth.searchParams.get('code_challenge_method'),'S256');challenge=auth.searchParams.get('code_challenge');
     const state=auth.searchParams.get('state');
@@ -96,6 +98,9 @@ test('same-origin forms send Origin; null and foreign origins remain forbidden',
   const signedIn=await manager.fetch(req('/login','POST',{password:env.ADMIN_PASSWORD}));
   assert.equal(signedIn.status,303);
   const connect=await manager.fetch(req('/connect','POST',{},cookie(signedIn)));
-  assert.equal(connect.status,303);
-  assert.equal(connect.headers.get('referrer-policy'),'no-referrer');
+  assert.equal(connect.status,200);
+  assert.equal(connect.headers.get('referrer-policy'),'same-origin');
+  assert.match(connect.headers.get('content-security-policy'),/form-action 'self'/);
+  assert.equal(connect.headers.get('location'),null);
+  assert.match(await connect.text(),/rel="noreferrer" href="https:\/\/auth\.mercadolibre\.cl\/authorization\?/);
 });

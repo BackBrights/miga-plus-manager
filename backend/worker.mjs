@@ -131,7 +131,9 @@ export class Manager {
       await this.storage.put('pending',{verifier,state,until:Date.now()+600000,session:await hash(cookieValue(req))});
       const url=new URL(AUTH);
       url.search=new URLSearchParams({response_type:'code',client_id:env.MELI_CLIENT_ID,redirect_uri:env.PUBLIC_ORIGIN+'/oauth/callback',state,code_challenge:await hash(verifier),code_challenge_method:'S256'}).toString();
-      return redirect(url.toString());
+      // Chrome may block cross-origin redirects following a form POST under form-action 'self'.
+      // Keep the strict form policy and let the authenticated user explicitly follow a normal link.
+      return html(page('Autorizar Mercado Libre','<section class="panel"><h2>Autoriza MIGA+ en Mercado Libre</h2><p>La conexión está preparada. Continúa al sitio oficial para autorizar tu cuenta vendedora. El enlace vence en 10 minutos.</p><div class="actions"><a class="cta" rel="noreferrer" href="'+esc(url.toString())+'">Continuar a Mercado Libre</a><a class="cta secondary" href="/">Volver</a></div></section>',true));
     }
     if(path==='/oauth/callback'&&req.method==='GET'){
       const pending=await this.storage.get('pending'), code=u.searchParams.get('code'), state=u.searchParams.get('state');
